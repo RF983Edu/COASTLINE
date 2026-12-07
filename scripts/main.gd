@@ -28,10 +28,17 @@ var camera_pitch := -0.16
 var gravity := 18.0
 var sun_light: DirectionalLight3D
 var world_minutes := 8.0 * 60.0
+var locations: Array[Dictionary] = []
+var npcs: Array[Dictionary] = []
+var mission_label: Label
+var mission_done := {"cafe": false, "gym": false, "boutique": false}
+var mission_reward_claimed := false
 
 func _ready() -> void:
     _setup_input()
     _build_world()
+    _build_businesses()
+    _build_npcs()
     _build_player()
     _build_ui()
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -114,6 +121,44 @@ func _build_world() -> void:
     _add_box(self, Vector3(9, 0.65, 8), Vector3(-18, 4.25, 34), Color("#8c4938"), "PlayerHomeRoof")
     _build_vehicle(Vector3(6, 0.8, 30))
     _add_box(self, Vector3(5, 0.15, 2), Vector3(8, 0.12, 12), Color("#c8c0a6"), "BusStop")
+
+func _build_businesses() -> void:
+    _add_business("SEASIDE CAFE", Vector3(27, 0, -10), Color("#e8d5b7"), Color("#b75b43"), "cafe")
+    _add_business("COAST MART", Vector3(-27, 0, -10), Color("#d6e1d2"), Color("#477b68"), "market")
+    _add_business("TIDE FITNESS", Vector3(-28, 0, 72), Color("#c9d7e1"), Color("#35617c"), "gym")
+    _add_business("SHELL & SAND", Vector3(28, 0, 72), Color("#e7d1cf"), Color("#a75f7b"), "boutique")
+
+func _add_business(label_text: String, pos: Vector3, wall_color: Color, sign_color: Color, kind: String) -> void:
+    var building := Node3D.new()
+    building.position = pos
+    add_child(building)
+    _add_box(building, Vector3(13, 5.5, 10), Vector3(0, 2.75, 0), wall_color, "BusinessBuilding")
+    _add_box(building, Vector3(14, 0.65, 11), Vector3(0, 5.7, 0), Color("#754b3b"), "BusinessRoof")
+    _add_box(building, Vector3(8.5, 1.25, 0.28), Vector3(0, 4.25, -5.12), sign_color, "ShopSign")
+    var sign := Label3D.new()
+    sign.text = label_text
+    sign.position = Vector3(0, 4.12, -5.3)
+    sign.font_size = 44
+    sign.pixel_size = 0.012
+    sign.modulate = Color("#fff8e9")
+    building.add_child(sign)
+    _add_box(building, Vector3(2.0, 2.8, 0.16), Vector3(0, 1.4, -5.08), Color("#4b3a30"), "ShopDoor")
+    _add_box(building, Vector3(2.1, 1.5, 0.18), Vector3(-3.8, 2.7, -5.1), Color("#7db1bf"), "ShopWindow")
+    _add_box(building, Vector3(2.1, 1.5, 0.18), Vector3(3.8, 2.7, -5.1), Color("#7db1bf"), "ShopWindow")
+    locations.append({"name": label_text, "kind": kind, "position": pos + Vector3(0, 0, -7)})
+
+func _build_npcs() -> void:
+    var shirt_colors := [Color("#d47d55"), Color("#4e8195"), Color("#d0ae63"), Color("#788c69"), Color("#987eae"), Color("#d18b9b")]
+    for i in range(6):
+        var npc := Node3D.new()
+        npc.name = "TownResident_%d" % i
+        add_child(npc)
+        var base := Vector3(-12.0 + float(i) * 4.8, 0, -22.0 + float(i % 3) * 25.0)
+        npc.position = base
+        npc.add_child(_mesh_capsule(0.32, 1.0, shirt_colors[i], Vector3(0, 1.05, 0)))
+        npc.add_child(_mesh_sphere(0.23, Color("#c99372"), Vector3(0, 1.78, 0)))
+        npc.add_child(_mesh_sphere(0.24, Color("#30251f"), Vector3(0, 1.91, 0.02)))
+        npcs.append({"node": npc, "origin": base, "phase": float(i) * 1.7})
 
 func _add_palm(pos: Vector3) -> void:
     var trunk := MeshInstance3D.new()
@@ -243,11 +288,19 @@ func _build_ui() -> void:
     _add_action_button(actions, "Arm wrestling", _arm_wrestling)
     _add_action_button(actions, "Make a friend", _make_friend)
     _add_action_button(actions, "Enter / exit car  [E]", _toggle_vehicle)
+    _add_action_button(actions, "Save game", _save_game)
+    _add_action_button(actions, "Load game", _load_game)
+    mission_label = Label.new()
+    mission_label.text = "DAILY COASTAL PLAN\\nVisit the cafe, gym and boutique."
+    mission_label.position = Vector2(18, 190)
+    mission_label.custom_minimum_size = Vector2(290, 80)
+    layer.add_child(mission_label)
     hint_label = Label.new()
-    hint_label.text = "WASD move • Mouse look • Shift sprint • Space jump • E car"
+    hint_label.text = "WASD move • Mouse look • Shift sprint • Space jump • E interact"
     hint_label.position = Vector2(18, 675)
     layer.add_child(hint_label)
     _refresh_stats()
+    _refresh_mission()
 
 func _add_action_button(parent: VBoxContainer, text_value: String, callback: Callable) -> void:
     var b := Button.new()
@@ -312,6 +365,100 @@ func _make_friend() -> void:
     friendship += 1
     _say("You met someone in town. A new friendship is growing!")
 
+func _interact() -> void:
+    if in_vehicle:
+        _toggle_vehicle()
+        return
+    if player.global_position.distance_to(vehicle.global_position) <= 5.5:
+        _toggle_vehicle()
+        return
+    var nearest: Dictionary = {}
+    var nearest_distance := 99999.0
+    for place in locations:
+        var distance := player.global_position.distance_to(place["position"])
+        if distance < nearest_distance:
+            nearest_distance = distance
+            nearest = place
+    if nearest.is_empty() or nearest_distance > 9.0:
+        _say("Nothing nearby to interact with. Explore the town!")
+        return
+    match nearest["kind"]:
+        "cafe":
+            if money >= 120:
+                money -= 120
+                meals += 1
+                energy = mini(100, energy + 18)
+                mission_done["cafe"] = true
+                _say("You enjoyed a seaside cafe meal. -₹120")
+            else:
+                _say("You need ₹120 for a cafe meal.")
+        "market":
+            if money >= 45:
+                money -= 45
+                energy = mini(100, energy + 8)
+                _say("You bought a snack and drink at Coast Mart. -₹45")
+            else:
+                _say("You need ₹45 to buy a snack.")
+        "gym":
+            var had_energy := energy >= 15
+            _gym()
+            if had_energy:
+                mission_done["gym"] = true
+        "boutique":
+            _change_outfit()
+            mission_done["boutique"] = true
+    _refresh_mission()
+
+func _refresh_mission() -> void:
+    if mission_label == null:
+        return
+    if mission_done["cafe"] and mission_done["gym"] and mission_done["boutique"]:
+        if not mission_reward_claimed:
+            money += 250
+            mission_reward_claimed = true
+            _say("Daily plan complete! You earned a ₹250 bonus.")
+        mission_label.text = "DAILY COASTAL PLAN\\nCompleted! Reward: ₹250"
+    else:
+        mission_label.text = "DAILY COASTAL PLAN\\nCafe: %s  Gym: %s\\nBoutique: %s" % [
+            "✓" if mission_done["cafe"] else "—",
+            "✓" if mission_done["gym"] else "—",
+            "✓" if mission_done["boutique"] else "—"
+        ]
+
+func _save_game() -> void:
+    var save := ConfigFile.new()
+    save.set_value("player", "money", money)
+    save.set_value("player", "meals", meals)
+    save.set_value("player", "energy", energy)
+    save.set_value("player", "strength", strength)
+    save.set_value("player", "friendship", friendship)
+    save.set_value("player", "outfit_index", outfit_index)
+    save.set_value("world", "minutes", world_minutes)
+    save.set_value("world", "player_position", player.global_position)
+    save.set_value("mission", "done", mission_done)
+    var error := save.save("user://coastline_save.cfg")
+    _say("Game saved on this device." if error == OK else "Save failed. Check local storage.")
+
+func _load_game() -> void:
+    var save := ConfigFile.new()
+    var error := save.load("user://coastline_save.cfg")
+    if error != OK:
+        _say("No save found yet. Save your game first.")
+        return
+    money = int(save.get_value("player", "money", money))
+    meals = int(save.get_value("player", "meals", meals))
+    energy = int(save.get_value("player", "energy", energy))
+    strength = int(save.get_value("player", "strength", strength))
+    friendship = int(save.get_value("player", "friendship", friendship))
+    outfit_index = clampi(int(save.get_value("player", "outfit_index", outfit_index)), 0, outfits.size() - 1)
+    world_minutes = float(save.get_value("world", "minutes", world_minutes))
+    player.global_position = save.get_value("world", "player_position", player.global_position)
+    mission_done = save.get_value("mission", "done", mission_done)
+    shirt_mesh.material_override = _mat(outfits[outfit_index])
+    mission_reward_claimed = mission_done["cafe"] and mission_done["gym"] and mission_done["boutique"]
+    _refresh_mission()
+    _say("Saved game loaded successfully.")
+
 func _toggle_vehicle() -> void:
     if player.global_position.distance_to(vehicle.global_position) > 5.5 and not in_vehicle:
         _say("Move closer to the parked car to use it.")
@@ -337,7 +484,7 @@ func _unhandled_input(event: InputEvent) -> void:
         if event.keycode == KEY_ESCAPE:
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
         elif event.keycode == KEY_E:
-            _toggle_vehicle()
+            _interact()
     elif event is InputEventMouseButton and event.pressed:
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -357,6 +504,12 @@ func _process(delta: float) -> void:
         sun_light.rotation_degrees.x = -10.0 - daylight * 65.0
     if stats_label:
         _refresh_stats()
+    for resident in npcs:
+        var npc_node: Node3D = resident["node"]
+        var phase: float = resident["phase"] + world_minutes * 0.025
+        var origin: Vector3 = resident["origin"]
+        npc_node.position = origin + Vector3(sin(phase) * 3.0, 0, cos(phase * 0.7) * 2.0)
+        npc_node.rotation.y = atan2(cos(phase) * 2.0, sin(phase) * 3.0)
 
 func _physics_process(delta: float) -> void:
     if in_vehicle:
