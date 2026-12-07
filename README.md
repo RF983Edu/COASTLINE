@@ -14,6 +14,11 @@ A third-person coastal life-simulation game prototype for Windows, built with **
 - Friendship progression
 - Parked car with a basic drive mode
 - In-game clock with a changing daylight cycle
+- Four explorable businesses: Seaside Cafe, Coast Mart, Tide Fitness and Shell & Sand boutique
+- Six roaming town residents
+- Proximity-based E interactions at shops and the parked car
+- Daily coastal plan with a ₹250 completion reward
+- Local save/load for player stats, outfit, position, time and mission progress
 - Home area, beach, sea, road, houses and palm trees
 
 ## Run locally
@@ -27,18 +32,18 @@ A third-person coastal life-simulation game prototype for Windows, built with **
 - **Mouse** — Camera look
 - **Shift** — Sprint
 - **Space** — Jump
-- **E** — Enter / exit car
+- **E** — Interact with a nearby business or enter / exit the car
 - **Escape** — Release mouse; click the game to capture it again
 
 ## Important prototype notes
-This is an early playable foundation using procedural placeholder geometry, not final realistic character or vehicle art. The character's daily-life simulation is planned to include gradual body-condition changes influenced by eating patterns, alongside energy, stamina and strength systems. Social progression currently represents friendship; romance simulation is not part of this teen-friendly project.
+This is an early playable foundation using procedural placeholder geometry, not final realistic character or vehicle art. Businesses and residents are currently simple procedural prototypes; shop interiors, NPC conversations and full vehicle physics are still planned. The character's daily-life simulation is planned to include gradual body-condition changes influenced by eating patterns, alongside energy, stamina and strength systems. Social progression currently represents friendship; romance simulation is not part of this teen-friendly project.
 
 ## Roadmap
 - Replace placeholder character with a rigged, animated 3D character
 - Full wardrobe with clothing models and saved outfit slots
 - Expand the town into a larger explorable coastal district
 - Proper vehicle physics, multiple vehicles and traffic
-- Restaurants, menus, food delivery locations and home deliveries
+- Detailed restaurant interiors, menus, food delivery locations and home deliveries
 - House interiors, furniture and daily routines
 - NPC schedules, conversations and friendship quests
 - Railway station, tracks, crossings and moving trains
