@@ -81,14 +81,14 @@ for(let i=0;i<14;i++){const x=-85+Math.random()*170,z=28+Math.random()*55;const 
 for(let i=0;i<9;i++){const x=-65+i*16,z=-77-(i%2)*9;cylinder(.12,.12,3,wood,x,1.5,z);const umb=new THREE.Mesh(new THREE.ConeGeometry(3.2,1.1,10),mat(i%2?0xe5a46e:0xe9dfc5));umb.position.set(x,3.15,z);scene.add(umb);box(3,.35,1.2,white,x+3,.45,z+2)}
 // Player character: expressive anime-inspired female avatar
 const player=new THREE.Group();scene.add(player);
-const skin=mat(0xf0b99f,.72),hair=mat(0xc51f59,.48),shirt=mat(0x3e8f85,.78),pants=mat(0x344b59),shoe=mat(0xe7ded0);
+const skin=mat(0xf0b99f,.72),hair=mat(0x17151a,.48),shirt=mat(0x3e8f85,.78),pants=mat(0x344b59),shoe=mat(0xe7ded0);
 const detailSkin=mat(0xffcfb9,.7),eyeWhite=mat(0xfff8f2,.35),iris=mat(0x6b3d4b,.28),brow=mat(0x6c263d),lip=mat(0xb85e70,.65);
 function ellipsoid(parent,m,x,y,z,sx,sy,sz,segments=20){const o=new THREE.Mesh(new THREE.SphereGeometry(1,segments,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function limb(parent,m,a,b,r1,r2){const v1=new THREE.Vector3(...a),v2=new THREE.Vector3(...b),dir=v2.clone().sub(v1);const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,dir.length(),12),m);o.position.copy(v1.add(v2).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());o.castShadow=true;parent.add(o);return o}
 // Everyday coastal outfit; the face and hair carry the reference's anime-inspired look
-ellipsoid(player,shirt,0,1.62,0,.48,.69,.29);
-ellipsoid(player,shirt,0,2.12,0,.52,.25,.3);
-ellipsoid(player,mat(0x335a72),0,1.02,0,.48,.34,.31);
+ellipsoid(player,shirt,0,1.62,0,.55,.70,.34);
+ellipsoid(player,shirt,0,2.12,0,.57,.27,.34);
+ellipsoid(player,mat(0x335a72),0,1.02,0,.57,.38,.36);
 cylinder(.14,.16,.24,skin,0,2.35,0,player);
 const head=ellipsoid(player,skin,0,2.72,.015,.34,.43,.31,28);
 // Long vivid pink hair, side locks and a high ponytail
@@ -124,9 +124,9 @@ limb(player,skin,[.62,1.78,.035],[.66,1.22,.08],.105,.085);
 ellipsoid(player,skin,-.66,1.16,.09,.105,.13,.095);
 ellipsoid(player,skin,.66,1.16,.09,.105,.13,.095);
 // Skirt and legs with shoes
-const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.49,.65,.68,20),mat(0x335a72));skirt.position.y=.99;skirt.castShadow=true;player.add(skirt);
+const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.58,.72,.68,20),mat(0x335a72));skirt.position.y=.99;skirt.castShadow=true;player.add(skirt);
 for(const x of [-.2,.2]){
- limb(player,pants,[x,.72,0],[x,.17,0],.14,.115);
+ limb(player,pants,[x,.72,0],[x,.17,0],.16,.135);
  ellipsoid(player,shoe,x,.105,.13,.15,.09,.27,14);
 }
 // NPC residents
