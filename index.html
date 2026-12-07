@@ -79,12 +79,48 @@ building('Seaside Cafe',-27,1,0xe0b98b,'SEASIDE CAFE');building('Coast Mart',-6,
 for(let i=0;i<14;i++){const x=-85+Math.random()*170,z=28+Math.random()*55;const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(8,4.2,7,i%2?white:terracotta,0,2.1,0,g);const roof= new THREE.Mesh(new THREE.ConeGeometry(6.2,2,4),wood);roof.rotation.y=Math.PI/4;roof.position.y=5.2;g.add(roof);box(1.4,2,.08,wood,0,1,3.55,g);box(1.5,1.2,.1,mat(0x9ccbd0),-2,2.5,3.6,g);box(1.5,1.2,.1,mat(0x9ccbd0),2,2.5,3.6,g)}
 // Beach umbrellas and loungers
 for(let i=0;i<9;i++){const x=-65+i*16,z=-77-(i%2)*9;cylinder(.12,.12,3,wood,x,1.5,z);const umb=new THREE.Mesh(new THREE.ConeGeometry(3.2,1.1,10),mat(i%2?0xe5a46e:0xe9dfc5));umb.position.set(x,3.15,z);scene.add(umb);box(3,.35,1.2,white,x+3,.45,z+2)}
-// Player character: stylised low-poly figure
+// Player character: refined stylised 3D female avatar
 const player=new THREE.Group();scene.add(player);
-const skin=mat(0xb87955),hair=mat(0x28201f),shirt=mat(0x3e8f85),pants=mat(0x344b59),shoe=mat(0xe7ded0);
-const torso=cylinder(.48,.55,1.15,shirt,0,1.65,0,player);const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),skin);head.position.y=2.55;player.add(head);const haircap=new THREE.Mesh(new THREE.SphereGeometry(.38,16,10,0,Math.PI*2,0,Math.PI*.62),hair);haircap.position.y=2.68;player.add(haircap);
-const skirt= new THREE.Mesh(new THREE.CylinderGeometry(.48,.65,.65,12),mat(0x335a72));skirt.position.y=.92;player.add(skirt);
-for(const x of [-.2,.2]){cylinder(.13,.14,.65,skin,x,2.0,.42,player);cylinder(.14,.16,.78,pants,x*.8,.38,0,player);box(.25,.16,.43,shoe,x*.8,.08,.12,player)}
+const skin=mat(0xb87955,.72),hair=mat(0x211b1b,.62),shirt=mat(0x3e8f85,.78),pants=mat(0x344b59),shoe=mat(0xe7ded0);
+const detailSkin=mat(0xc98d6b,.7),eyeWhite=mat(0xf5eee4,.45),iris=mat(0x38251d,.35),brow=mat(0x382522),lip=mat(0x965c58,.65);
+function ellipsoid(parent,m,x,y,z,sx,sy,sz,segments=20){const o=new THREE.Mesh(new THREE.SphereGeometry(1,segments,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function limb(parent,m,a,b,r1,r2){const v1=new THREE.Vector3(...a),v2=new THREE.Vector3(...b),dir=v2.clone().sub(v1);const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,dir.length(),12),m);o.position.copy(v1.add(v2).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());o.castShadow=true;parent.add(o);return o}
+// Natural torso, shoulders and hips under everyday clothing
+ellipsoid(player,shirt,0,1.62,0,.48,.69,.29);
+ellipsoid(player,shirt,0,2.12,0,.52,.25,.3);
+ellipsoid(player,mat(0x335a72),0,1.02,0,.48,.34,.31);
+const neck=cylinder(.14,.16,.24,skin,0,2.35,0,player);
+const head=ellipsoid(player,skin,0,2.72,.015,.34,.43,.31,24);
+ellipsoid(player,hair,0,2.72,-.16,.36,.47,.28,20);
+const hairTop=new THREE.Mesh(new THREE.SphereGeometry(.365,24,16,0,Math.PI*2,0,Math.PI*.57),hair);hairTop.position.set(0,2.83,.005);hairTop.castShadow=true;player.add(hairTop);
+// Side locks and a small tied-back section
+ellipsoid(player,hair,-.315,2.62,.055,.105,.36,.13);
+ellipsoid(player,hair,.315,2.62,.055,.105,.36,.13);
+ellipsoid(player,hair,0,2.43,-.23,.19,.28,.17);
+ellipsoid(player,hair,.02,3.13,-.12,.16,.17,.16);
+// Ears, eyes, brows, nose and a subtle smile
+for(const side of [-1,1]){
+ ellipsoid(player,skin,side*.337,2.68,0,.075,.12,.065,14);
+ ellipsoid(player,eyeWhite,side*.125,2.77,.292,.075,.052,.025,16);
+ ellipsoid(player,iris,side*.125,2.77,.315,.032,.038,.014,14);
+ ellipsoid(player,mat(0x171515),side*.125,2.77,.327,.014,.023,.008,10);
+ const browMesh=ellipsoid(player,brow,side*.125,2.865,.292,.085,.018,.025,12);browMesh.rotation.z=side*.08;
+}
+ellipsoid(player,detailSkin,0,2.67,.315,.045,.07,.04,12);
+ellipsoid(player,lip,0,2.535,.292,.075,.018,.018,14);
+// Clothing seams and sleeves
+limb(player,shirt,[-.43,2.12,0],[-.62,1.75,.035],.16,.12);
+limb(player,shirt,[.43,2.12,0],[.62,1.75,.035],.16,.12);
+limb(player,skin,[-.62,1.78,.035],[-.66,1.22,.08],.105,.085);
+limb(player,skin,[.62,1.78,.035],[.66,1.22,.08],.105,.085);
+ellipsoid(player,skin,-.66,1.16,.09,.105,.13,.095);
+ellipsoid(player,skin,.66,1.16,.09,.105,.13,.095);
+// Skirt and legs with shoes
+const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.49,.65,.68,20),mat(0x335a72));skirt.position.y=.99;skirt.castShadow=true;player.add(skirt);
+for(const x of [-.2,.2]){
+ limb(player,pants,[x,.72,0],[x,.17,0],.14,.115);
+ ellipsoid(player,shoe,x,.105,.13,.15,.09,.27,14);
+}
 // NPC residents
 const npcs=[];for(let i=0;i<8;i++){const n=new THREE.Group();n.position.set(-45+Math.random()*90,0,-5+Math.random()*45);scene.add(n);cylinder(.35,.42,1.15,mat([0x9c785b,0x6b8d83,0x9a6d82,0xb7a06c][i%4]),0,1.25,0,n);const h=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),skin);h.position.y=2.02;n.add(h);npcs.push({g:n,phase:Math.random()*6,speed:.3+Math.random()*.25,origin:n.position.clone()})}
 const car=new THREE.Group();car.position.set(12,0,13);scene.add(car);box(5,1.1,2.4,mat(0x3c7180),0,.85,0,car);box(2.8,1.0,2.1,mat(0x9fc4c3),-.1,1.75,0,car);for(const x of [-1.7,1.7])for(const z of [-1.2,1.2]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.25,16),mat(0x20272a));w.rotation.x=Math.PI/2;w.position.set(x,.5,z);car.add(w)}
