@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COASTLINE — Dakshin Coast</title>
+<meta name="description" content="Explore Dakshin Coast in COASTLINE, a browser-based 3D coastal life simulator.">
+<style>
+:root{--ink:#f4f8f7;--muted:#a9bfbd;--glass:rgba(9,24,31,.78);--line:rgba(255,255,255,.16);--mint:#83e1c1;--gold:#f5c979}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#091923;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial,sans-serif}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#vignette{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(3,13,18,.55),transparent 45%,rgba(3,13,18,.14)),linear-gradient(0deg,rgba(3,13,18,.42),transparent 30%)}
+.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);border-radius:16px;box-shadow:0 14px 44px #0003}
+#brand{position:fixed;top:20px;left:22px;padding:12px 16px;letter-spacing:.2em;font-size:13px;font-weight:800}#brand small{display:block;letter-spacing:.12em;color:var(--muted);font-size:9px;margin-top:4px;font-weight:500}
+#stats{position:fixed;top:20px;right:22px;padding:13px 16px;min-width:205px;font-size:12px}#stats .top{display:flex;justify-content:space-between;margin-bottom:10px;font-weight:700}#stats .muted{color:var(--muted);font-weight:500}.meter{height:5px;background:#ffffff20;border-radius:8px;margin:5px 0 9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--mint);width:100%;border-radius:8px}
+#location{position:fixed;left:22px;bottom:22px;padding:12px 15px;font-size:12px}#location b{display:block;font-size:14px;margin-bottom:3px}#prompt{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:12px 18px;font-size:13px;display:none;white-space:nowrap}
+#actions{position:fixed;right:22px;bottom:22px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:430px}
+button{border:1px solid var(--line);background:rgba(10,29,36,.88);color:var(--ink);padding:10px 13px;border-radius:11px;font:600 12px inherit;cursor:pointer;transition:.18s}button:hover{border-color:var(--mint);background:#173b3e}button.primary{background:var(--mint);color:#09221f;border-color:var(--mint)}button:disabled{opacity:.4;cursor:default}
+#help{position:fixed;left:22px;top:104px;color:#e6f0ed;font-size:11px;line-height:1.8;text-shadow:0 2px 8px #000}
+#toast{position:fixed;top:105px;left:50%;transform:translateX(-50%);padding:10px 16px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(130deg,rgba(5,20,27,.94),rgba(8,43,49,.72)),radial-gradient(circle at 70% 30%,#317f7770,transparent 42%);z-index:5}
+#start .card{width:min(520px,calc(100% - 32px));padding:34px;border-radius:24px;background:rgba(7,23,30,.88);border:1px solid #ffffff24;box-shadow:0 30px 100px #0008}
+.eyebrow{font-size:10px;letter-spacing:.3em;color:var(--mint);font-weight:800}.hero{font-size:clamp(42px,9vw,70px);line-height:.95;letter-spacing:-.07em;margin:16px 0 12px;font-weight:850}.hero span{color:var(--mint)}.sub{color:#b6c9c6;font-size:14px;line-height:1.7;max-width:390px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.chips span{border:1px solid #ffffff20;padding:7px 10px;border-radius:30px;font-size:10px;color:#d5e4e1}
+#start button{padding:13px 20px;font-size:13px}#start .note{font-size:10px;color:#8fa8a5;margin-top:16px;line-height:1.5}
+#mobile{display:none;position:fixed;left:18px;bottom:85px;gap:6px}#mobile button{width:45px;height:45px;font-size:16px}
+@media(max-width:700px){#stats{top:12px;right:12px;min-width:155px;padding:10px;font-size:10px}#brand{top:12px;left:12px}#help{top:90px;left:12px;font-size:10px}#location{left:12px;bottom:12px}#actions{right:12px;bottom:12px;max-width:55%}#actions button{padding:8px;font-size:10px}#prompt{bottom:75px;font-size:11px}#mobile{display:flex;flex-direction:column}}
+</style>
+</head>
+<body>
+<div id="game"></div><div id="vignette"></div>
+<div id="brand" class="panel">COASTLINE <small>DAKSHIN COAST · LIFE SIMULATOR</small></div>
+<div id="stats" class="panel">
+ <div class="top"><span>DAILY STATUS</span><span id="clock" class="muted">08:00 AM</span></div>
+ <div class="top"><span>₹ <b id="money">1,250</b></span><span class="muted" id="day">DAY 01</span></div>
+ <div class="muted">ENERGY</div><div class="meter"><i id="energybar"></i></div>
+ <div class="muted">STRENGTH · <b id="strength">10</b></div><div class="meter"><i id="strengthbar"></i></div>
+ <div class="muted">MEALS TODAY · <b id="meals">0</b></div>
+</div>
+<div id="help">W A S D · MOVE<br>SHIFT · SPRINT<br>MOUSE · LOOK AROUND<br>E · INTERACT<br>SPACE · JUMP</div>
+<div id="location" class="panel"><b id="place">Palm Bay Promenade</b><span id="weather">Warm coastal morning · Clear skies</span></div>
+<div id="prompt" class="panel"></div>
+<div id="actions">
+ <button id="eat">🍛 Eat snack · ₹35</button><button id="gym">🏋 Visit gym · ₹80</button><button id="rest">⌂ Rest</button><button id="save">Save</button>
+</div>
+<div id="toast" class="panel"></div>
+<div id="mobile"><button data-key="w">▲</button><div style="display:flex;gap:6px"><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div>
+<div id="start"><div class="card"><div class="eyebrow">A NEW WORLD IS WAITING</div><div class="hero">COAST<span>LINE</span></div><div class="sub">Leave the rush behind. Explore a sunlit coastal town, meet its residents, discover local businesses and build your own everyday story.</div><div class="chips"><span>3D OPEN WORLD</span><span>COASTAL INDIA</span><span>YOUR OWN PACE</span></div><button class="primary" id="play">ENTER DAKSHIN COAST ↗</button><div class="note">Browser prototype · Progress saves on this device. Click the game to capture your mouse; press Esc to release it.</div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ccbd0);scene.fog=new THREE.Fog(0x9ccbd0,55,190);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,350);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe3f8ff,0x6d8067,2.0));
+const sun=new THREE.DirectionalLight(0xffe2b4,2.5);sun.position.set(-35,55,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
+const mat=(color,rough=.85)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const sand=mat(0xdcc89b),grass=mat(0x73936d),roadmat=mat(0x515b5a),white=mat(0xf1e6d3),teal=mat(0x4c938c),terracotta=mat(0xc87954),wood=mat(0x74503a),leaf=mat(0x397c55),trunk=mat(0x806047),water= new THREE.MeshStandardMaterial({color:0x258eaa,roughness:.3,metalness:.08});
+function box(w,h,d,m,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cylinder(rt,rb,h,m,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,10),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+function ground(w,d,m,x,z){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;o.position.set(x,0,z);o.receiveShadow=true;scene.add(o);return o}
+ground(240,240,grass,0,0);ground(240,36,sand,0,-69);ground(240,90,water,0,-128);
+const road=box(240,.12,13,roadmat,0,.06,12);for(let x=-110;x<115;x+=12)box(5,.025,.16,mat(0xd8d4bb),x,.13,12);
+for(let i=0;i<48;i++){const x=-115+(i%12)*21+(Math.random()*5),z=-105+Math.floor(i/12)*18;const p=cylinder(.34,.55,5.4,trunk,x,2.7,z);p.rotation.z=(Math.random()-.5)*.25;const crown=new THREE.Group();crown.position.set(x,5.2,z);scene.add(crown);for(let k=0;k<7;k++){const f=new THREE.Mesh(new THREE.ConeGeometry(.55,4,5),leaf);f.position.set(Math.cos(k*Math.PI/3.5)*1.05,Math.sin(k*Math.PI/3.5)*.6,Math.sin(k*Math.PI/3.5)*1.05);f.rotation.z=-.9;f.rotation.x=Math.PI/2;f.castShadow=true;crown.add(f)}}
+const shops=[];
+function building(name,x,z,color,sign){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(12,6,9,mat(color),0,3,0,g);const roof= new THREE.Mesh(new THREE.ConeGeometry(8.2,2.8,4),mat(0x9c6447));roof.rotation.y=Math.PI/4;roof.position.y=7.3;g.add(roof);box(3.5,2.7,.15,mat(0x345a59),0,1.55,4.58,g);box(7,.75,.22,mat(0x173a3c),0,5.15,4.62,g);const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const c=canvas.getContext('2d');c.fillStyle='#173a3c';c.fillRect(0,0,512,128);c.fillStyle='#e9f4e8';c.font='bold 42px Arial';c.textAlign='center';c.fillText(sign,256,80);const tex=new THREE.CanvasTexture(canvas);const board=new THREE.Mesh(new THREE.PlaneGeometry(6.8,1.55),new THREE.MeshBasicMaterial({map:tex}));board.position.set(0,5.2,4.75);g.add(board);shops.push({name,x,z,r:11});return g}
+building('Seaside Cafe',-27,1,0xe0b98b,'SEASIDE CAFE');building('Coast Mart',-6,-18,0xb4c9ae,'COAST MART');building('Tide Fitness',25,0,0x8fb9b0,'TIDE FITNESS');building('Shell & Sand',48,-19,0xe0c3a5,'SHELL & SAND');
+for(let i=0;i<14;i++){const x=-85+Math.random()*170,z=28+Math.random()*55;const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(8,4.2,7,i%2?white:terracotta,0,2.1,0,g);const roof= new THREE.Mesh(new THREE.ConeGeometry(6.2,2,4),wood);roof.rotation.y=Math.PI/4;roof.position.y=5.2;g.add(roof);box(1.4,2,.08,wood,0,1,3.55,g);box(1.5,1.2,.1,mat(0x9ccbd0),-2,2.5,3.6,g);box(1.5,1.2,.1,mat(0x9ccbd0),2,2.5,3.6,g)}
+// Beach umbrellas and loungers
+for(let i=0;i<9;i++){const x=-65+i*16,z=-77-(i%2)*9;cylinder(.12,.12,3,wood,x,1.5,z);const umb=new THREE.Mesh(new THREE.ConeGeometry(3.2,1.1,10),mat(i%2?0xe5a46e:0xe9dfc5));umb.position.set(x,3.15,z);scene.add(umb);box(3,.35,1.2,white,x+3,.45,z+2)}
+// Player character: stylised low-poly figure
+const player=new THREE.Group();scene.add(player);
+const skin=mat(0xb87955),hair=mat(0x28201f),shirt=mat(0x3e8f85),pants=mat(0x344b59),shoe=mat(0xe7ded0);
+const torso=cylinder(.48,.55,1.15,shirt,0,1.65,0,player);const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),skin);head.position.y=2.55;player.add(head);const haircap=new THREE.Mesh(new THREE.SphereGeometry(.38,16,10,0,Math.PI*2,0,Math.PI*.62),hair);haircap.position.y=2.68;player.add(haircap);
+const skirt= new THREE.Mesh(new THREE.CylinderGeometry(.48,.65,.65,12),mat(0x335a72));skirt.position.y=.92;player.add(skirt);
+for(const x of [-.2,.2]){cylinder(.13,.14,.65,skin,x,2.0,.42,player);cylinder(.14,.16,.78,pants,x*.8,.38,0,player);box(.25,.16,.43,shoe,x*.8,.08,.12,player)}
+// NPC residents
+const npcs=[];for(let i=0;i<8;i++){const n=new THREE.Group();n.position.set(-45+Math.random()*90,0,-5+Math.random()*45);scene.add(n);cylinder(.35,.42,1.15,mat([0x9c785b,0x6b8d83,0x9a6d82,0xb7a06c][i%4]),0,1.25,0,n);const h=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),skin);h.position.y=2.02;n.add(h);npcs.push({g:n,phase:Math.random()*6,speed:.3+Math.random()*.25,origin:n.position.clone()})}
+const car=new THREE.Group();car.position.set(12,0,13);scene.add(car);box(5,1.1,2.4,mat(0x3c7180),0,.85,0,car);box(2.8,1.0,2.1,mat(0x9fc4c3),-.1,1.75,0,car);for(const x of [-1.7,1.7])for(const z of [-1.2,1.2]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.25,16),mat(0x20272a));w.rotation.x=Math.PI/2;w.position.set(x,.5,z);car.add(w)}
+// Camera / input
+const keys={};let yaw=0, pitch=.18, started=false, locked=false, jumpV=0,onGround=true,near=null,driving=false;
+let money=1250,energy=100,strength=10,meals=0,day=1,gameMinutes=480;
+const clockEl=document.querySelector('#clock');
+function toast(t){const e=document.querySelector('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2200)}
+function refresh(){document.querySelector('#money').textContent=money.toLocaleString('en-IN');document.querySelector('#energybar').style.width=energy+'%';document.querySelector('#strength').textContent=strength;document.querySelector('#strengthbar').style.width=Math.min(100,strength*2)+'%';document.querySelector('#meals').textContent=meals;document.querySelector('#day').textContent='DAY '+String(day).padStart(2,'0')}
+function save(){localStorage.setItem('coastline-save',JSON.stringify({money,energy,strength,meals,day,gameMinutes,pos:player.position.toArray()}));toast('Progress saved on this device.')}
+function load(){try{const d=JSON.parse(localStorage.getItem('coastline-save'));if(d){money=d.money??money;energy=d.energy??energy;strength=d.strength??strength;meals=d.meals??meals;day=d.day??day;gameMinutes=d.gameMinutes??gameMinutes;if(d.pos)player.position.fromArray(d.pos);refresh();toast('Saved journey restored.')}}catch{}}
+function actionEat(){if(money<35)return toast('Not enough money for a snack.');money-=35;energy=Math.min(100,energy+18);meals++;refresh();toast('A tasty coastal snack. Energy restored!')}
+function actionGym(){if(money<80)return toast('You need ₹80 for a gym session.');if(energy<18)return toast('Rest first — your energy is low.');money-=80;energy-=18;strength=Math.min(50,strength+2);refresh();toast('Training complete. Strength increased!')}
+function rest(){energy=100;gameMinutes+=90;refresh();toast('You took a peaceful rest.')}
+document.querySelector('#eat').onclick=actionEat;document.querySelector('#gym').onclick=actionGym;document.querySelector('#rest').onclick=rest;document.querySelector('#save').onclick=save;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '){e.preventDefault();if(onGround){jumpV=7;onGround=false}}if(e.key.toLowerCase()==='e')interact();if(e.key==='Escape'&&document.pointerLockElement)document.exitPointerLock()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+renderer.domElement.addEventListener('click',()=>{if(started&&!document.pointerLockElement)renderer.domElement.requestPointerLock?.()});
+addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0025;pitch=Math.max(-.15,Math.min(.7,pitch+e.movementY*.0018))}});
+document.querySelectorAll('#mobile button').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+function interact(){if(!near)return;if(near.type==='shop'){const n=near.item.name;if(n==='Seaside Cafe'){if(money>=90){money-=90;energy=Math.min(100,energy+35);meals++;toast('You enjoyed a meal at Seaside Cafe.')}else toast('A meal costs ₹90.')}else if(n==='Coast Mart'){if(money>=35){money-=35;energy=Math.min(100,energy+15);meals++;toast('You bought a snack at Coast Mart.')}else toast('You need ₹35.')}else if(n==='Tide Fitness'){actionGym()}else toast('New coastal styles coming soon!');refresh()}else if(near.type==='car'){driving=!driving;toast(driving?'You got into the car. Use WASD to drive.':'You stepped out of the car.');}}
+function updateNear(){near=null;let best=1e9;for(const s of shops){const d=Math.hypot(player.position.x-s.x,player.position.z-(s.z+7));if(d<best&&d<12){best=d;near={type:'shop',item:s}}}const cd=player.position.distanceTo(car.position);if(cd<5&&cd<best){near={type:'car'};best=cd}const p=document.querySelector('#prompt');if(near){p.style.display='block';p.textContent=near.type==='car'?(driving?'[ E ] Exit vehicle':'[ E ] Enter vehicle'):'[ E ] Explore '+near.item.name}else p.style.display='none'}
+function move(dt){const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const dir=new THREE.Vector3();if(keys.w||keys.arrowup)dir.add(forward);if(keys.s||keys.arrowdown)dir.sub(forward);if(keys.d||keys.arrowright)dir.add(right);if(keys.a||keys.arrowleft)dir.sub(right);if(dir.lengthSq()){dir.normalize();const speed=(keys.shift?11:6)*(driving?2.0:1)*(energy<10?.7:1);if(driving){car.position.addScaledVector(dir,speed*dt);player.position.copy(car.position);player.position.y=0}else{player.position.addScaledVector(dir,speed*dt);player.rotation.y=Math.atan2(dir.x,dir.z);energy=Math.max(0,energy-dt*(keys.shift?1.8:.35));}}if(!driving){jumpV-=18*dt;player.position.y+=jumpV*dt;if(player.position.y<=0){player.position.y=0;jumpV=0;onGround=true}}player.position.x=THREE.MathUtils.clamp(player.position.x,-112,112);player.position.z=THREE.MathUtils.clamp(player.position.z,-115,65)}
+function updateClock(dt){gameMinutes+=dt*2.2;if(gameMinutes>=1440){gameMinutes-=1440;day++;meals=0}const h=Math.floor(gameMinutes/60),m=Math.floor(gameMinutes%60);clockEl.textContent=String((h%12)||12).padStart(2,'0')+':'+String(m).padStart(2,'0')+(h>=12?' PM':' AM');const t=(gameMinutes/1440)*Math.PI*2;sun.position.set(Math.cos(t)*55,Math.max(8,Math.sin(t)*65),20);sun.intensity=.7+Math.max(0,Math.sin(t))*2;scene.background.setHSL(.53,.28,.28+Math.max(0,Math.sin(t))*.25);scene.fog.color.copy(scene.background)}
+const clock=new THREE.Clock();
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);if(started){move(dt);updateClock(dt);for(const n of npcs){n.phase+=dt*n.speed;n.g.position.x=n.origin.x+Math.sin(n.phase)*2.8;n.g.position.z=n.origin.z+Math.cos(n.phase*.7)*2.1;n.g.rotation.y=Math.sin(n.phase)*.6}updateNear();const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*9,player.position.y+5.5+pitch*8,player.position.z+Math.cos(yaw)*9);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+1.5,player.position.z)}renderer.render(scene,camera)}
+camera.position.set(0,7,10);camera.lookAt(0,1,0);frame();
+document.querySelector('#play').onclick=()=>{started=true;document.querySelector('#start').style.display='none';load();renderer.domElement.requestPointerLock?.()};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+refresh();
+</script>
+</body></html>
