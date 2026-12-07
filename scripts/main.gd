@@ -27,7 +27,7 @@ var camera_yaw := 0.0
 var camera_pitch := -0.16
 var gravity := 18.0
 var sun_light: DirectionalLight3D
-var world_minutes := 8 * 60
+var world_minutes := 8.0 * 60.0
 
 func _ready() -> void:
     _setup_input()
@@ -342,13 +342,14 @@ func _unhandled_input(event: InputEvent) -> void:
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _get_clock_text() -> String:
-    var hour := int(world_minutes / 60) % 24
-    var minute := world_minutes % 60
+    var whole_minutes := int(world_minutes)
+    var hour := int(whole_minutes / 60) % 24
+    var minute := whole_minutes % 60
     return "%02d:%02d" % [hour, minute]
 
 func _process(delta: float) -> void:
     # The in-game clock runs faster than real time: 8 game minutes per second.
-    world_minutes = (world_minutes + int(delta * 8.0)) % (24 * 60)
+    world_minutes = fmod(world_minutes + delta * 8.0, 24.0 * 60.0)
     var day_progress := float(world_minutes) / float(24 * 60)
     var daylight := clamp(sin((day_progress - 0.25) * TAU) * 0.5 + 0.5, 0.08, 1.0)
     if sun_light:
