@@ -26,6 +26,8 @@ var hair_mesh: MeshInstance3D
 var camera_yaw := 0.0
 var camera_pitch := -0.16
 var gravity := 18.0
+var sun_light: DirectionalLight3D
+var world_minutes := 8 * 60
 
 func _ready() -> void:
     _setup_input()
@@ -72,11 +74,11 @@ func _build_world() -> void:
     env_node.environment = env
     add_child(env_node)
 
-    var sun := DirectionalLight3D.new()
-    sun.rotation_degrees = Vector3(-48, -28, 0)
-    sun.light_energy = 1.25
-    sun.shadow_enabled = true
-    add_child(sun)
+    sun_light = DirectionalLight3D.new()
+    sun_light.rotation_degrees = Vector3(-48, -28, 0)
+    sun_light.light_energy = 1.25
+    sun_light.shadow_enabled = true
+    add_child(sun_light)
 
     var ground := _add_box(self, Vector3(260, 1, 260), Vector3(0, -0.55, 0), Color("#66804b"), "IslandGround")
     var beach := _add_box(self, Vector3(260, 0.35, 34), Vector3(0, -0.05, -58), Color("#d6c18f"), "SandyBeach")
@@ -338,6 +340,22 @@ func _unhandled_input(event: InputEvent) -> void:
             _toggle_vehicle()
     elif event is InputEventMouseButton and event.pressed:
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _get_clock_text() -> String:
+    var hour := int(world_minutes / 60) % 24
+    var minute := world_minutes % 60
+    return "%02d:%02d" % [hour, minute]
+
+func _process(delta: float) -> void:
+    # The in-game clock runs faster than real time: 8 game minutes per second.
+    world_minutes = (world_minutes + int(delta * 8.0)) % (24 * 60)
+    var day_progress := float(world_minutes) / float(24 * 60)
+    var daylight := clamp(sin((day_progress - 0.25) * TAU) * 0.5 + 0.5, 0.08, 1.0)
+    if sun_light:
+        sun_light.light_energy = 0.12 + daylight * 1.18
+        sun_light.rotation_degrees.x = -10.0 - daylight * 65.0
+    if stats_label:
+        _refresh_stats()
 
 func _physics_process(delta: float) -> void:
     if in_vehicle:
