@@ -83,17 +83,17 @@ for(let i=0;i<9;i++){const x=-65+i*16,z=-77-(i%2)*9;cylinder(.12,.12,3,wood,x,1.
 const player=new THREE.Group();scene.add(player);
 const skin=mat(0xe8b99f,.78), skinLight=mat(0xf5d0ba,.72), skinShade=mat(0xc98f7c,.85);
 const hair=mat(0x10131b,.3), hairMid=mat(0x202635,.32), hairShine=mat(0x465064,.28);
-const shirt=mat(0x3e8f85,.72), shirtDark=mat(0x286c67,.78), skirtMat=mat(0x263e54,.78), trim=mat(0x9ac8bd,.62);
+const shirt=mat(0xf0e9e5,.78), shirtDark=mat(0x8c3945,.78), skirtMat=mat(0x34323d,.82), trim=mat(0xb87980,.62);
 const leggings=mat(0x263342,.82), shoe=mat(0xe8e5dc,.55), sole=mat(0x737c80,.72);
 const eyeWhite=mat(0xfffaf5,.3), iris=mat(0x754a48,.26), irisLight=mat(0xc58a68,.3), pupil=mat(0x17151c,.2), brow=mat(0x29232a,.48), lip=mat(0xa85f68,.62), blush=mat(0xd98788,.78), gold=mat(0xd9b36a,.38);
 function ellipsoid(parent,m,x,y,z,sx,sy,sz,n=28){const o=new THREE.Mesh(new THREE.SphereGeometry(1,n,20),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function capsule(parent,m,a,b,r,radial=12){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A);const o=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.01,v.length()-2*r),8,radial),m);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function tube(parent,points,r,m){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const o=new THREE.Mesh(new THREE.TubeGeometry(curve,24,r,8,false),m);o.castShadow=true;parent.add(o);return o}
-function lathe(parent,m,profile,segments=32){const g=new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(p[0],p[1])),segments);const o=new THREE.Mesh(g,m);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function lathe(parent,m,profile,segments=64){const curve=new THREE.SplineCurve(profile.map(p=>new THREE.Vector2(p[0],p[1])));const smooth=curve.getPoints(Math.max(64,profile.length*12));const g=new THREE.LatheGeometry(smooth,segments);g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const pelvis=new THREE.Group();pelvis.position.y=.98;player.add(pelvis);
 // Natural, fully clothed silhouette: fitted casual top, knee-length skirt and opaque leggings.
 ellipsoid(pelvis,skin,0,.18,0,.40,.29,.27);
-const torsoProfile=[[.29,.12],[.34,.22],[.37,.38],[.36,.55],[.38,.73],[.41,.91],[.43,1.04],[.36,1.16],[.23,1.21],[.14,1.19]];
+const torsoProfile=[[.28,.10],[.32,.16],[.35,.25],[.36,.36],[.35,.48],[.36,.61],[.38,.74],[.40,.86],[.41,.98],[.39,1.07],[.33,1.14],[.24,1.20],[.15,1.21]];
 const torso=lathe(pelvis,shirt,torsoProfile,40);torso.scale.z=.88;torso.position.z=0;
 const shirtHem=new THREE.Mesh(new THREE.TorusGeometry(.34,.018,8,40),shirtDark);shirtHem.position.y=.23;shirtHem.scale.z=.78;pelvis.add(shirtHem);
 const collar=new THREE.Mesh(new THREE.TorusGeometry(.135,.026,8,28),shirtDark);collar.position.set(0,1.17,.012);collar.rotation.x=Math.PI/2;collar.scale.z=.9;pelvis.add(collar);
@@ -102,6 +102,10 @@ for(let i=0;i<3;i++)ellipsoid(pelvis,gold,0,.86-i*.09,.301,.018,.018,.009,10);
 const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.43,.58,.63,40,1,false),skirtMat);skirt.position.y=.13;skirt.castShadow=true;skirt.receiveShadow=true;pelvis.add(skirt);
 const skirtBand=new THREE.Mesh(new THREE.TorusGeometry(.425,.026,8,40),trim);skirtBand.rotation.x=Math.PI/2;skirtBand.position.y=.46;pelvis.add(skirtBand);
 const skirtHem=new THREE.Mesh(new THREE.TorusGeometry(.575,.018,8,40),trim);skirtHem.rotation.x=Math.PI/2;skirtHem.position.y=-.185;pelvis.add(skirtHem);
+// Tailored fabric seams and a subtle front panel give the outfit a finished game-ready look.
+tube(pelvis,[[-.25,.43,.24],[-.18,.30,.29],[0,.27,.31],[.18,.30,.29],[.25,.43,.24]],.009,shirtDark);
+tube(pelvis,[[-.31,.18,.18],[-.28,-.02,.22],[-.23,-.17,.25]],.006,trim);
+tube(pelvis,[[.31,.18,.18],[.28,-.02,.22],[.23,-.17,.25]],.006,trim);
 for(let i=0;i<16;i++){const a=i*Math.PI*2/16;const pleat=tube(pelvis,[[Math.sin(a)*.43,.36,Math.cos(a)*.35],[Math.sin(a)*.49,.10,Math.cos(a)*.42],[Math.sin(a)*.56,-.16,Math.cos(a)*.48]],.008,trim)}
 // Neck and head
 capsule(pelvis,skin,[0,1.16,0],[0,1.43,0],.105);
@@ -125,7 +129,7 @@ for(const s of [-1,1]){
  tube(headRig,[[s*.26,.30,-.04],[s*.29,.12,-.06],[s*.27,-.10,-.10],[s*.24,-.24,-.14]],.012,hairShine);
 }
 // Ponytail anchored high at back; three tapered-looking overlapping locks
-const tie=ellipsoid(headRig,mat(0x526b82,.5),.12,.47,-.29,.09,.075,.07,16);
+const tie=ellipsoid(headRig,mat(0x8c3945,.5),.12,.47,-.29,.09,.075,.07,16);
 const ponyRoot=new THREE.Group();ponyRoot.position.set(.12,.43,-.27);headRig.add(ponyRoot);
 capsule(ponyRoot,hair,[0,0,0],[.08,-.28,-.05],.105);
 capsule(ponyRoot,hair,[.08,-.23,-.05],[.12,-.58,-.12],.09);
@@ -136,15 +140,23 @@ for(let i=0;i<5;i++){const [x,y,z]=fringe[i];const bang=ellipsoid(headRig,hair,x
 tube(headRig,[[-.22,.49,.20],[-.17,.38,.235],[-.11,.32,.24]],.026,hairMid);
 tube(headRig,[[.22,.49,.19],[.16,.38,.235],[.11,.32,.24]],.026,hairMid);
 for(let i=0;i<3;i++)ellipsoid(headRig,hairShine,-.12+i*.12,.61,.14,.035,.012,.012,12);
+// Gloss ribbons across the crown and ponytail create layered highlights without changing the black hair colour.
+for(let i=0;i<5;i++){const x=-.18+i*.09;tube(headRig,[[x,.63,.12],[x+.025,.55,.19],[x+.04,.43,.22]],.0045,hairShine)}
+for(let i=0;i<4;i++){const x=-.035+i*.055;tube(ponyRoot,[[x,-.10,.04],[x+.035,-.34,.03],[x+.025,-.58,-.015],[x,-.78,-.06]],.0055,i%2?hairMid:hairShine)}
 // Extra hairstyle detailing: layered tapered locks and fine highlight strands.
 for(let i=0;i<9;i++){
  const side=i%2===0?-1:1, t=Math.floor(i/2);
  const x=side*(.08+t*.035);
  tube(headRig,[[x,.57,-.02],[x+side*.025,.38,-.12],[x+side*.035,.12,-.18],[x+side*.02,-.18,-.22]],.009,i%3===0?hairShine:hairMid);
 }
-for(let i=0;i<4;i++){
- const x=-.18+i*.12;
- tube(headRig,[[x,.67,.07],[x+.025,.61,.16],[x+.045,.50,.205]],.006,hairShine);
+for(let i=0;i<7;i++){
+ const x=-.22+i*.073;
+ tube(headRig,[[x,.67,.07],[x+.018,.61,.16],[x+.035,.50,.205],[x+.025,.39,.23]],.0055,i%2?hairMid:hairShine);
+}
+// Fine tapered side locks frame the cheeks and help the silhouette read from 3/4 view.
+for(const s of [-1,1]){
+ tube(headRig,[[s*.245,.38,.10],[s*.285,.20,.12],[s*.27,.02,.13],[s*.22,-.12,.10]],.018,hair);
+ tube(headRig,[[s*.245,.34,.116],[s*.276,.16,.135],[s*.25,-.015,.14]],.005,hairShine);
 }
 // A few soft flyaway strands keep the ponytail silhouette lively.
 tube(headRig,[[-.18,.68,-.02],[-.28,.76,-.04],[-.31,.70,-.06]],.012,hairMid);
@@ -152,7 +164,7 @@ tube(headRig,[[.08,.72,-.02],[.16,.79,-.04],[.22,.73,-.06]],.011,hairShine);
 // Face: layered eyes, eyelids, brows, nose, mouth and blush
 const eyeRigs=[];
 for(const s of [-1,1]){
- const eye=new THREE.Group();eye.position.set(s*.112,.265,.221);headRig.add(eye);eyeRigs.push(eye);
+ const eye=new THREE.Group();eye.position.set(s*.112,.265,.221);eye.scale.set(1.08,1.12,1.02);headRig.add(eye);eyeRigs.push(eye);
  ellipsoid(eye,skinShade,0,0,-.006,.087,.085,.025,20);
  ellipsoid(eye,eyeWhite,0,.002,.014,.073,.073,.022,24);
  ellipsoid(eye,iris,0,-.005,.033,.040,.052,.014,20);
@@ -162,6 +174,8 @@ for(const s of [-1,1]){
  ellipsoid(eye,mat(0xffffff,.15),.015,-.018,.055,.006,.007,.004,10);
  tube(eye,[[-.075,.028,.02],[-.045,.079,.018],[0,.087,.018],[.05,.07,.018],[.075,.025,.015]],.009,brow);
  tube(eye,[[-.07,.045,.025],[-.04,.09,.025],[.015,.095,.025],[.06,.07,.02]],.006,hair);
+ for(let lash=0;lash<3;lash++){const lx=-.045+lash*.045;tube(eye,[[lx,.071,.025],[lx-.012,.092,.024],[lx-.022,.103,.02]],.0045,hair);}
+ tube(eye,[[-.065,-.045,.025],[0,-.069,.028],[.065,-.045,.025]],.004,skinShade);
  const browMesh=ellipsoid(headRig,brow,s*.115,.385,.205,.085,.018,.018,16);browMesh.rotation.z=s*-.12;
  ellipsoid(headRig,blush,s*.19,.12,.207,.048,.022,.009,16);
 }
