@@ -126,7 +126,8 @@ const npcs=[];for(let i=0;i<8;i++){const n=new THREE.Group();n.position.set(-45+
 const car=new THREE.Group();car.position.set(12,0,13);scene.add(car);box(5,1.1,2.4,mat(0x3c7180),0,.85,0,car);box(2.8,1.0,2.1,mat(0x9fc4c3),-.1,1.75,0,car);for(const x of [-1.7,1.7])for(const z of [-1.2,1.2]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.25,16),mat(0x20272a));w.rotation.x=Math.PI/2;w.position.set(x,.5,z);car.add(w)}
 // Camera / input
 const keys={};let yaw=0, pitch=.18, started=false, locked=false, jumpV=0,onGround=true,near=null,driving=false;
-let money=1250,energy=100,strength=10,meals=0,day=1,gameMinutes=480;\nlet outfit="coastal";const visitedPlaces=new Set();let missionPaid=false;
+let money=1250,energy=100,strength=10,meals=0,day=1,gameMinutes=480;
+let outfit="coastal";const visitedPlaces=new Set();let missionPaid=false;
 const clockEl=document.querySelector('#clock');
 function toast(t){const e=document.querySelector('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2200)}
 function refresh(){document.querySelector('#money').textContent=money.toLocaleString('en-IN');document.querySelector('#energybar').style.width=energy+'%';document.querySelector('#strength').textContent=strength;document.querySelector('#strengthbar').style.width=Math.min(100,strength*2)+'%';document.querySelector('#meals').textContent=meals;document.querySelector('#day').textContent='DAY '+String(day).padStart(2,'0')}
