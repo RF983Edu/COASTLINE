@@ -258,7 +258,7 @@ func _add_action_button(parent: VBoxContainer, text_value: String, callback: Cal
 
 func _refresh_stats() -> void:
     if stats_label:
-        stats_label.text = "Wallet: ₹%d   |   Meals: %d\nEnergy: %d   |   Strength: %d\nFriendships: %d   |   Outfit: %s" % [money, meals, energy, strength, friendship, outfit_names[outfit_index]]
+        stats_label.text = "Time: %s\\nWallet: ₹%d   |   Meals: %d\\nEnergy: %d   |   Strength: %d\\nFriendships: %d   |   Outfit: %s" % [_get_clock_text(), money, meals, energy, strength, friendship, outfit_names[outfit_index]]
 
 func _say(message: String) -> void:
     status_label.text = message
