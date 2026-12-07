@@ -36,6 +36,7 @@ func _ready() -> void:
 
 func _setup_input() -> void:
     # Key polling is used for movement; mouse events are handled below.
+    pass
 
 func _mat(color: Color, roughness := 0.88) -> StandardMaterial3D:
     var m := StandardMaterial3D.new()
