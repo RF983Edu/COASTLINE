@@ -136,6 +136,19 @@ for(let i=0;i<5;i++){const [x,y,z]=fringe[i];const bang=ellipsoid(headRig,hair,x
 tube(headRig,[[-.22,.49,.20],[-.17,.38,.235],[-.11,.32,.24]],.026,hairMid);
 tube(headRig,[[.22,.49,.19],[.16,.38,.235],[.11,.32,.24]],.026,hairMid);
 for(let i=0;i<3;i++)ellipsoid(headRig,hairShine,-.12+i*.12,.61,.14,.035,.012,.012,12);
+// Extra hairstyle detailing: layered tapered locks and fine highlight strands.
+for(let i=0;i<9;i++){
+ const side=i%2===0?-1:1, t=Math.floor(i/2);
+ const x=side*(.08+t*.035);
+ tube(headRig,[[x,.57,-.02],[x+side*.025,.38,-.12],[x+side*.035,.12,-.18],[x+side*.02,-.18,-.22]],.009,i%3===0?hairShine:hairMid);
+}
+for(let i=0;i<4;i++){
+ const x=-.18+i*.12;
+ tube(headRig,[[x,.67,.07],[x+.025,.61,.16],[x+.045,.50,.205]],.006,hairShine);
+}
+// A few soft flyaway strands keep the ponytail silhouette lively.
+tube(headRig,[[-.18,.68,-.02],[-.28,.76,-.04],[-.31,.70,-.06]],.012,hairMid);
+tube(headRig,[[.08,.72,-.02],[.16,.79,-.04],[.22,.73,-.06]],.011,hairShine);
 // Face: layered eyes, eyelids, brows, nose, mouth and blush
 const eyeRigs=[];
 for(const s of [-1,1]){
@@ -196,6 +209,16 @@ function animatePlayer(dt){
  else{legPivots.forEach(p=>p.rotation.x=THREE.MathUtils.damp(p.rotation.x,0,8,dt));armPivots.forEach(p=>p.rotation.x=THREE.MathUtils.damp(p.rotation.x,0,8,dt));pelvis.position.y=THREE.MathUtils.damp(pelvis.position.y,.98,8,dt);skirt.rotation.z=THREE.MathUtils.damp(skirt.rotation.z,0,6,dt);ponyRoot.rotation.x=THREE.MathUtils.damp(ponyRoot.rotation.x,0,5,dt)}
  headRig.rotation.z=moving?Math.sin(walkPhase*.5)*.018:Math.sin(clock.elapsedTime*.8)*.008;
  headRig.rotation.x=moving?-.015:Math.sin(clock.elapsedTime*.65)*.008;
+ // Subtle breathing and secondary hair motion make the character feel alive.
+ torso.scale.y=1+Math.sin(clock.elapsedTime*2.1)*.008;
+ ponyRoot.rotation.z=Math.sin(clock.elapsedTime*2.4+(moving?walkPhase*.25:0))*.035;
+ // Lightweight airborne pose while the player jumps.
+ if(player.position.y>.12){
+   armPivots[0].rotation.x=THREE.MathUtils.damp(armPivots[0].rotation.x,-.8,9,dt);
+   armPivots[1].rotation.x=THREE.MathUtils.damp(armPivots[1].rotation.x,-.8,9,dt);
+   legPivots[0].rotation.x=THREE.MathUtils.damp(legPivots[0].rotation.x,.22,8,dt);
+   legPivots[1].rotation.x=THREE.MathUtils.damp(legPivots[1].rotation.x,-.22,8,dt);
+ }
  blinkTimer-=dt;if(blinkTimer<=0){blinkAmount=Math.min(1,blinkAmount+dt*13);if(blinkAmount>=1){blinkTimer=2.5+Math.random()*2;blinkAmount=0}}
  eyeRigs.forEach(e=>{e.scale.y=1-Math.max(0,1-Math.abs(blinkAmount*2-1))*0.88});
 }
