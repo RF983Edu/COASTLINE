@@ -1,62 +1,42 @@
 # COASTLINE — Dakshin Coast
 
-A third-person coastal life-simulation game prototype for Windows, built with **Godot 4** and maintained on GitHub.
+**A browser-based 3D coastal life simulator.** The project is being built to open and play directly from a website — no desktop game installation or executable required.
 
-## Current prototype
-- Procedurally generated coastal neighbourhood inspired by Goa and Kerala
-- Third-person female character placeholder with follow camera
+## Play in a browser
+
+The browser entry point is `index.html`. It uses Three.js from a public CDN and is designed for static hosting such as GitHub Pages.
+
+To preview locally, serve the repository folder with any simple local web server and open the served address in a modern browser. Opening the HTML file directly may be blocked by browser module-loading rules.
+
+## Current browser prototype
+
+- 3D coastal town inspired by Goa and Kerala, with beach, sea, road, palms and houses
+- Third-person playable character with follow camera
 - WASD movement, mouse look, sprint and jump
-- Outfit colour changes
-- Simple wallet and food system
-- Food delivery order action
-- Gym / strength progression and energy-rest loop
-- Friendly arm-wrestling mini-activity with a small reward
-- Friendship progression
-- Parked car with a basic drive mode
-- In-game clock with a changing daylight cycle
-- Four explorable businesses: Seaside Cafe, Coast Mart, Tide Fitness and Shell & Sand boutique
-- Six roaming town residents
-- Proximity-based E interactions at shops and the parked car
-- Daily coastal plan with a ₹250 completion reward
-- Local save/load for player stats, outfit, position, time and mission progress
-- Home area, beach, sea, road, houses and palm trees
-
-## Run locally
-1. Install **Godot 4.3 or newer**: https://godotengine.org/download/
-2. Clone or download this repository.
-3. Open Godot Project Manager → **Import** → select `project.godot`.
-4. Open the project and press **F6** or **F5**.
+- Roaming town residents
+- Four businesses: Seaside Cafe, Coast Mart, Tide Fitness and Shell & Sand
+- Nearby interaction with shops and a parked car
+- Snack and meal purchases, wallet, energy and strength progression
+- Rest action, in-game clock and changing daylight
+- Save and restore progress using browser local storage
+- Responsive HUD and basic touch movement controls
 
 ## Controls
-- **W / A / S / D** — Move / drive
-- **Mouse** — Camera look
+
+- **W / A / S / D** — Move
+- **Mouse** — Look around (click the game to capture the mouse)
 - **Shift** — Sprint
 - **Space** — Jump
-- **E** — Interact with a nearby business or enter / exit the car
-- **Escape** — Release mouse; click the game to capture it again
+- **E** — Interact with a nearby business or vehicle
+- **Esc** — Release mouse
+- On touch screens, use the on-screen directional controls
 
-## Important prototype notes
-This is an early playable foundation using procedural placeholder geometry, not final realistic character or vehicle art. Businesses and residents are currently simple procedural prototypes; shop interiors, NPC conversations and full vehicle physics are still planned. The character's daily-life simulation is planned to include gradual body-condition changes influenced by eating patterns, alongside energy, stamina and strength systems. Social progression currently represents friendship; romance simulation is not part of this teen-friendly project.
+## Prototype status
 
-## Roadmap
-- Replace placeholder character with a rigged, animated 3D character
-- Full wardrobe with clothing models and saved outfit slots
-- Expand the town into a larger explorable coastal district
-- Proper vehicle physics, multiple vehicles and traffic
-- Detailed restaurant interiors, menus, food delivery locations and home deliveries
-- House interiors, furniture and daily routines
-- NPC schedules, conversations and friendship quests
-- Railway station, tracks, crossings and moving trains
-- Save/load, settings, audio and weather
-- Windows export and performance optimisation
+This is an early browser-playable foundation. The current character, buildings, residents and vehicle are procedural placeholder models. It is not yet a finished realistic open-world game. The next development stages include a richer map, detailed interiors, a full wardrobe, more vehicle systems, expanded NPC interactions, weather, audio, and a gradual avatar body-form simulation as part of the fictional life-sim systems.
 
-## Project structure
-```
-COASTLINE/
-├── project.godot
-├── README.md
-├── scenes/
-│   └── main.tscn
-└── scripts/
-    └── main.gd
-```
+The original Godot prototype files remain in the repository as development history; `index.html` is the new browser-game entry point.
+
+## Hosting
+
+Enable GitHub Pages for this repository and select the `main` branch with the `/ (root)` folder as the publishing source. Once Pages finishes publishing, the game will be available at the repository's GitHub Pages address. The game itself still requires an internet connection to load the Three.js module from its CDN.
