@@ -13,6 +13,7 @@ A third-person coastal life-simulation game prototype for Windows, built with **
 - Friendly arm-wrestling mini-activity with a small reward
 - Friendship progression
 - Parked car with a basic drive mode
+- In-game clock with a changing daylight cycle
 - Home area, beach, sea, road, houses and palm trees
 
 ## Run locally
@@ -30,7 +31,7 @@ A third-person coastal life-simulation game prototype for Windows, built with **
 - **Escape** — Release mouse; click the game to capture it again
 
 ## Important prototype notes
-This is an early playable foundation using procedural placeholder geometry, not final realistic character or vehicle art. The character's wellness progression focuses on energy, stamina and strength rather than body-size targets. Social progression currently represents friendship.
+This is an early playable foundation using procedural placeholder geometry, not final realistic character or vehicle art. The character's daily-life simulation is planned to include gradual body-condition changes influenced by eating patterns, alongside energy, stamina and strength systems. Social progression currently represents friendship; romance simulation is not part of this teen-friendly project.
 
 ## Roadmap
 - Replace placeholder character with a rigged, animated 3D character
@@ -41,7 +42,7 @@ This is an early playable foundation using procedural placeholder geometry, not 
 - House interiors, furniture and daily routines
 - NPC schedules, conversations and friendship quests
 - Railway station, tracks, crossings and moving trains
-- Save/load, settings, audio, weather and day/night cycle
+- Save/load, settings, audio and weather
 - Windows export and performance optimisation
 
 ## Project structure
