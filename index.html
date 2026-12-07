@@ -92,17 +92,17 @@ function tube(parent,points,r,m){const curve=new THREE.CatmullRomCurve3(points.m
 function lathe(parent,m,profile,segments=32){const g=new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(p[0],p[1])),segments);const o=new THREE.Mesh(g,m);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const pelvis=new THREE.Group();pelvis.position.y=.98;player.add(pelvis);
 // Natural, fully clothed silhouette: fitted casual top, knee-length skirt and opaque leggings.
-ellipsoid(pelvis,skin,0,.18,0,.34,.25,.22);
-const torsoProfile=[[.22,.12],[.27,.22],[.30,.38],[.29,.55],[.31,.73],[.35,.91],[.37,1.04],[.31,1.16],[.20,1.21],[.12,1.19]];
-const torso=lathe(pelvis,shirt,torsoProfile,40);torso.scale.z=.78;torso.position.z=0;
-const shirtHem=new THREE.Mesh(new THREE.TorusGeometry(.275,.018,8,40),shirtDark);shirtHem.position.y=.23;shirtHem.scale.z=.78;pelvis.add(shirtHem);
+ellipsoid(pelvis,skin,0,.18,0,.40,.29,.27);
+const torsoProfile=[[.29,.12],[.34,.22],[.37,.38],[.36,.55],[.38,.73],[.41,.91],[.43,1.04],[.36,1.16],[.23,1.21],[.14,1.19]];
+const torso=lathe(pelvis,shirt,torsoProfile,40);torso.scale.z=.88;torso.position.z=0;
+const shirtHem=new THREE.Mesh(new THREE.TorusGeometry(.34,.018,8,40),shirtDark);shirtHem.position.y=.23;shirtHem.scale.z=.78;pelvis.add(shirtHem);
 const collar=new THREE.Mesh(new THREE.TorusGeometry(.135,.026,8,28),shirtDark);collar.position.set(0,1.17,.012);collar.rotation.x=Math.PI/2;collar.scale.z=.9;pelvis.add(collar);
 const placket=box(.025,.28,.014,trim,0,.93,.286,pelvis);
 for(let i=0;i<3;i++)ellipsoid(pelvis,gold,0,.86-i*.09,.301,.018,.018,.009,10);
-const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.36,.53,.63,40,1,false),skirtMat);skirt.position.y=.13;skirt.castShadow=true;skirt.receiveShadow=true;pelvis.add(skirt);
-const skirtBand=new THREE.Mesh(new THREE.TorusGeometry(.355,.026,8,40),trim);skirtBand.rotation.x=Math.PI/2;skirtBand.position.y=.46;pelvis.add(skirtBand);
-const skirtHem=new THREE.Mesh(new THREE.TorusGeometry(.52,.018,8,40),trim);skirtHem.rotation.x=Math.PI/2;skirtHem.position.y=-.185;pelvis.add(skirtHem);
-for(let i=0;i<16;i++){const a=i*Math.PI*2/16;const pleat=tube(pelvis,[[Math.sin(a)*.36,.36,Math.cos(a)*.29],[Math.sin(a)*.43,.10,Math.cos(a)*.36],[Math.sin(a)*.50,-.16,Math.cos(a)*.43]],.008,trim)}
+const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.43,.58,.63,40,1,false),skirtMat);skirt.position.y=.13;skirt.castShadow=true;skirt.receiveShadow=true;pelvis.add(skirt);
+const skirtBand=new THREE.Mesh(new THREE.TorusGeometry(.425,.026,8,40),trim);skirtBand.rotation.x=Math.PI/2;skirtBand.position.y=.46;pelvis.add(skirtBand);
+const skirtHem=new THREE.Mesh(new THREE.TorusGeometry(.575,.018,8,40),trim);skirtHem.rotation.x=Math.PI/2;skirtHem.position.y=-.185;pelvis.add(skirtHem);
+for(let i=0;i<16;i++){const a=i*Math.PI*2/16;const pleat=tube(pelvis,[[Math.sin(a)*.43,.36,Math.cos(a)*.35],[Math.sin(a)*.49,.10,Math.cos(a)*.42],[Math.sin(a)*.56,-.16,Math.cos(a)*.48]],.008,trim)}
 // Neck and head
 capsule(pelvis,skin,[0,1.16,0],[0,1.43,0],.105);
 const headRig=new THREE.Group();headRig.position.set(0,1.48,.015);pelvis.add(headRig);
@@ -172,23 +172,23 @@ ellipsoid(headRig,lip,0,.071,.252,.026,.008,.008,12);
 // Arms with shoulder caps, sleeves, articulated forearms and shaped hands
 const armPivots=[],legPivots=[];
 for(const s of [-1,1]){
- const arm=new THREE.Group();arm.position.set(s*.345,1.04,0);pelvis.add(arm);armPivots.push(arm);
- ellipsoid(arm,shirt,s*.025,-.04,0,.145,.16,.145,20);
- capsule(arm,shirt,[s*.035,-.10,0],[s*.095,-.39,.025],.105);
+ const arm=new THREE.Group();arm.position.set(s*.405,1.04,0);pelvis.add(arm);armPivots.push(arm);
+ ellipsoid(arm,shirt,s*.025,-.04,0,.165,.17,.16,20);
+ capsule(arm,shirt,[s*.035,-.10,0],[s*.105,-.39,.025],.12);
  ellipsoid(arm,shirtDark,s*.095,-.38,.025,.103,.08,.105,16);
- capsule(arm,skin,[s*.095,-.42,.025],[s*.12,-.70,.055],.072);
- ellipsoid(arm,skinLight,s*.12,-.70,.06,.075,.08,.07,16);
- ellipsoid(arm,skin,s*.12,-.79,.085,.082,.105,.055,16);
+ capsule(arm,skin,[s*.105,-.42,.025],[s*.13,-.70,.055],.085);
+ ellipsoid(arm,skinLight,s*.13,-.70,.06,.088,.085,.078,16);
+ ellipsoid(arm,skin,s*.13,-.79,.085,.09,.11,.06,16);
  for(let j=0;j<4;j++){const fx=s*(.085+j*.024);capsule(arm,skin,[fx,-.82,.12],[fx+s*.008,-.91,.13],.014,8)}
  capsule(arm,skin,[s*.08,-.77,.10],[s*.045,-.84,.15],.018,8);
 }
 // Legs in opaque leggings beneath the skirt
 for(const s of [-1,1]){
- const leg=new THREE.Group();leg.position.set(s*.17,.02,0);pelvis.add(leg);legPivots.push(leg);
- capsule(leg,leggings,[0,0,0],[s*.012,-.42,.008],.115);
- ellipsoid(leg,leggings,s*.012,-.40,.005,.12,.17,.12,20);
- capsule(leg,leggings,[s*.012,-.42,.008],[0,-.79,.035],.083);
- ellipsoid(leg,leggings,0,-.78,.035,.085,.12,.09,18);
+ const leg=new THREE.Group();leg.position.set(s*.205,.02,0);pelvis.add(leg);legPivots.push(leg);
+ capsule(leg,leggings,[0,0,0],[s*.014,-.42,.008],.145);
+ ellipsoid(leg,leggings,s*.014,-.40,.005,.15,.18,.14,20);
+ capsule(leg,leggings,[s*.014,-.42,.008],[0,-.79,.035],.105);
+ ellipsoid(leg,leggings,0,-.78,.035,.105,.13,.105,18);
  capsule(leg,skin,[0,-.82,.035],[0,-.90,.035],.065);
  // Sneakers: sole, upper, toe cap, tongue and lace marks
  ellipsoid(leg,sole,0,-.955,.105,.13,.035,.235,18);
