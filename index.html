@@ -94,25 +94,32 @@ for(let i=0;i<9;i++){const x=-65+i*16,z=-77-(i%2)*9;cylinder(.12,.12,3,wood,x,1.
 const player=new THREE.Group();scene.add(player);
 const skin=mat(0xe8b99f,.78), skinLight=mat(0xf5d0ba,.72), skinShade=mat(0xc98f7c,.85);
 const hair=mat(0x10131b,.3), hairMid=mat(0x202635,.32), hairShine=mat(0x465064,.28);
-const shirt=mat(0xf0e9e5,.78), shirtDark=mat(0x8c3945,.78), skirtMat=mat(0x34323d,.82), trim=mat(0xb87980,.62);
+const shirt=mat(0x263b59,.78), shirtDark=mat(0x17263e,.78), skirtMat=mat(0x263b59,.82), trim=mat(0xd6b16c,.62);
 const leggings=mat(0x263342,.82), shoe=mat(0xe8e5dc,.55), sole=mat(0x737c80,.72);
 const eyeWhite=mat(0xfffaf5,.3), iris=mat(0x754a48,.26), irisLight=mat(0xc58a68,.3), pupil=mat(0x17151c,.2), brow=mat(0x29232a,.48), lip=mat(0xa85f68,.62), blush=mat(0xd98788,.78), gold=mat(0xd9b36a,.38);
 function ellipsoid(parent,m,x,y,z,sx,sy,sz,n=28){const o=new THREE.Mesh(new THREE.SphereGeometry(1,n,20),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function capsule(parent,m,a,b,r,radial=12){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A);const o=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.01,v.length()-2*r),8,radial),m);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function tube(parent,points,r,m){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const o=new THREE.Mesh(new THREE.TubeGeometry(curve,24,r,8,false),m);o.castShadow=true;parent.add(o);return o}
 function lathe(parent,m,profile,segments=64){const curve=new THREE.SplineCurve(profile.map(p=>new THREE.Vector2(p[0],p[1])));const smooth=curve.getPoints(Math.max(64,profile.length*12));const g=new THREE.LatheGeometry(smooth,segments);g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-const pelvis=new THREE.Group();pelvis.position.y=.98;pelvis.scale.set(1.30,1,1.16);player.add(pelvis);
+const pelvis=new THREE.Group();pelvis.position.y=.98;pelvis.scale.set(1.48,1.04,1.34);player.add(pelvis);
 // Natural, fully clothed silhouette: fitted casual top, knee-length skirt and opaque leggings.
 ellipsoid(pelvis,skin,0,.18,0,.40,.29,.27);
 const torsoProfile=[[.28,.10],[.32,.16],[.35,.25],[.36,.36],[.35,.48],[.36,.61],[.38,.74],[.40,.86],[.41,.98],[.39,1.07],[.33,1.14],[.24,1.20],[.15,1.21]];
-const torso=lathe(pelvis,shirt,torsoProfile,40);torso.scale.z=.88;torso.position.z=0;
+const torso=lathe(pelvis,shirt,torsoProfile,40);torso.scale.set(1.16,.98,.98);torso.position.z=0;
 const shirtHem=new THREE.Mesh(new THREE.TorusGeometry(.34,.018,8,40),shirtDark);shirtHem.position.y=.23;shirtHem.scale.z=.78;pelvis.add(shirtHem);
 const collar=new THREE.Mesh(new THREE.TorusGeometry(.135,.026,8,28),shirtDark);collar.position.set(0,1.17,.012);collar.rotation.x=Math.PI/2;collar.scale.z=.9;pelvis.add(collar);
 const placket=box(.025,.28,.014,trim,0,.93,.286,pelvis);
 for(let i=0;i<3;i++)ellipsoid(pelvis,gold,0,.86-i*.09,.301,.018,.018,.009,10);
-const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.43,.58,.63,40,1,false),skirtMat);skirt.position.y=.13;skirt.castShadow=true;skirt.receiveShadow=true;pelvis.add(skirt);
-const skirtBand=new THREE.Mesh(new THREE.TorusGeometry(.425,.026,8,40),trim);skirtBand.rotation.x=Math.PI/2;skirtBand.position.y=.46;pelvis.add(skirtBand);
-const skirtHem=new THREE.Mesh(new THREE.TorusGeometry(.575,.018,8,40),trim);skirtHem.rotation.x=Math.PI/2;skirtHem.position.y=-.185;pelvis.add(skirtHem);
+const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.48,.62,.48,40,1,false),skirtMat);skirt.position.y=.12;skirt.castShadow=true;skirt.receiveShadow=true;pelvis.add(skirt);
+const skirtBand=new THREE.Mesh(new THREE.TorusGeometry(.49,.055,10,48),trim);skirtBand.rotation.x=Math.PI/2;skirtBand.position.y=.38;pelvis.add(skirtBand);
+const skirtHem=new THREE.Mesh(new THREE.TorusGeometry(.615,.025,8,40),trim);skirtHem.rotation.x=Math.PI/2;skirtHem.position.y=-.12;pelvis.add(skirtHem);
+// Sumo-inspired competition outfit: secure athletic top, matching shorts and a decorative mawashi-style belt.
+const mawashi=new THREE.Mesh(new THREE.TorusGeometry(.505,.075,12,48),mat(0xd5ad63,.58));
+mawashi.rotation.x=Math.PI/2;mawashi.position.set(0,.34,.015);pelvis.add(mawashi);
+const mawashiFront=box(.23,.48,.075,mat(0xd5ad63,.58),0,.10,.47,pelvis);
+mawashiFront.rotation.x=-.12;
+const singletTrim=new THREE.Mesh(new THREE.TorusGeometry(.355,.022,8,40),mat(0xd5ad63,.58));
+singletTrim.position.set(0,1.12,.015);singletTrim.rotation.x=Math.PI/2;pelvis.add(singletTrim);
 // Tailored fabric seams and a subtle front panel give the outfit a finished game-ready look.
 tube(pelvis,[[-.25,.43,.24],[-.18,.30,.29],[0,.27,.31],[.18,.30,.29],[.25,.43,.24]],.009,shirtDark);
 tube(pelvis,[[-.31,.18,.18],[-.28,-.02,.22],[-.23,-.17,.25]],.006,trim);
